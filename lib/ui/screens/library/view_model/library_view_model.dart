@@ -70,8 +70,31 @@ class LibraryViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+
+
+ Future<void> likeSong(Song song) async {
+  try {
+    final Song updatedSong = await songRepository.fetchLikeSong(song.id, song.like);
+
+    if (data.data != null) {  // update to list song local if data valid
+      final updatedList = data.data!.map((item) {
+        if (item.song.id == song.id) {   // compare id that map with song id
+          return LibraryItemData(song: updatedSong, artist: item.artist); // add to the lirabrydata with the update song 
+        }
+      return item;  // not match return usual list 
+  }).toList();
+    data = AsyncValue.success(updatedList);
+      notifyListeners();
+    }
+  } catch (e) {
+    data = AsyncValue.error(e);
+    notifyListeners();
+  }
+}
+
   bool isSongPlaying(Song song) => playerState.currentSong == song;
 
   void start(Song song) => playerState.start(song);
   void stop(Song song) => playerState.stop();
 }
+

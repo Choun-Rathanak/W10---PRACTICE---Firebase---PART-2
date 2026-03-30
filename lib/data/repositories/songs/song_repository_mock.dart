@@ -22,4 +22,9 @@ class SongRepositoryMock implements SongRepository {
       );
     });
   }
+  @override
+  Future<Song> fetchLikeSong(String id, int currentLike) async{
+    return Future.delayed(Duration(seconds: 4));
+  }
+
 }

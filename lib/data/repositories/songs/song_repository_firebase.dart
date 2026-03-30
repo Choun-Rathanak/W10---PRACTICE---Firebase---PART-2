@@ -8,9 +8,11 @@ import 'song_repository.dart';
 
 class SongRepositoryFirebase extends SongRepository {
   final Uri songsUri = Uri.https(
-    'test-a2a77-default-rtdb.asia-southeast1.firebasedatabase.app',
+    'songdb-89a59-default-rtdb.asia-southeast1.firebasedatabase.app',
     '/songs.json',
   );
+ 
+  
 
   @override
   Future<List<Song>> fetchSongs() async {
@@ -30,7 +32,56 @@ class SongRepositoryFirebase extends SongRepository {
       throw Exception('Failed to load posts');
     }
   }
+  
 
   @override
-  Future<Song?> fetchSongById(String id) async {}
-}
+  Future<Song?> fetchSongById(String id) async {
+    final Uri songUri = songsUri.replace(path: '/songs/$id.json'); // endpoint with specific song
+    final http.Response response = await http.get(songUri);
+    if(response.statusCode == 200){
+      final Map<String, dynamic> songjson = json.decode(response.body);
+      
+      return SongDto.fromJson(id, songjson);  // create song with unique id 
+      
+      }else{
+        throw Exception("falied to find song with id");
+      }
+    }
+
+    @override
+  Future<Song> fetchLikeSong(String id, int currentLike) async{
+      final Uri songUri = songsUri.replace(path: '/songs/$id.json');
+     final http.Response response = await http.patch(
+      songUri,
+      body: json.encode({"like": currentLike + 1}), // convert the dart object to json format
+      headers: {'Content-Type': 'application/json'}  // tell sever the format is json 
+     );
+
+     if(response.statusCode == 200){
+     final Song? updateSong = await fetchSongById(id);   // update the song with specific like on passing id
+
+     if(updateSong != null){
+      return updateSong;
+     }else{
+      throw Exception('Failed to update');
+     }
+
+    }else{
+      throw Exception('falied to update like');
+    }
+     
+     }
+    
+  }
+
+ 
+
+
+
+
+
+ 
+ 
+
+
+
