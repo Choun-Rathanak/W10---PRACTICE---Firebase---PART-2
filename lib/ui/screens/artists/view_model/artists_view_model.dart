@@ -16,7 +16,7 @@ class ArtistsViewModel extends ChangeNotifier {
     fetchArtists();
   }
 
-  void fetchArtists() async {
+  Future<void> fetchArtists({bool forceFetch = false}) async {
     // 1- Loading state
     artistsValue = AsyncValue.loading();
     notifyListeners();
@@ -31,4 +31,9 @@ class ArtistsViewModel extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  Future<void> refreshArtists() async{
+    await fetchArtists(forceFetch: true);
+  }
+
 }

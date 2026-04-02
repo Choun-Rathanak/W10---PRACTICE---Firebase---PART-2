@@ -32,10 +32,12 @@ class ArtistsContent extends StatelessWidget {
 
       case AsyncValueState.success:
         List<Artist> artists = asyncValue.data!;
-        content = ListView.builder(
+        content = RefreshIndicator(onRefresh: () => mv.refreshArtists()
+        ,child:  ListView.builder(
           itemCount: artists.length,
           itemBuilder: (context, index) => ArtistTile(artist: artists[index]),
-        );
+        ));
+        
     }
 
     return Padding(

@@ -7,7 +7,7 @@ class SongRepositoryMock implements SongRepository {
   final List<Song> _songs = [  ];
 
   @override
-  Future<List<Song>> fetchSongs() async {
+  Future<List<Song>> fetchSongs({bool forceFetch = false }) async {
     return Future.delayed(Duration(seconds: 4), () {
       throw _songs;
     });
